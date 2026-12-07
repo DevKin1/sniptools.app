@@ -1,0 +1,123 @@
+import {
+  ImagesIcon,
+  EyedropperSampleIcon,
+  GradientIcon,
+} from "@phosphor-icons/react";
+import {motion} from "motion/react"
+const tools = [
+  {
+    id: 1,
+    title: "Image Compressor",
+    description:
+      "Shrink JPG, PNG, and WebP files by up to 80% without visible quality loss. Drop in one image or a whole batch.",
+    features: [
+      "Batch compress multiple images at once",
+      "Adjust quality with a live preview",
+      "Convert between JPG, PNG, and WebP",
+    ],
+    badge: "Most popular",
+    cta: "Compress images",
+    href: "/tools/image-compressor",
+    icon: ImagesIcon,
+  },
+  {
+    id: 2,
+    title: "Color Picker",
+    description:
+      "Pick any color and instantly get its value in every format you need, ready to copy with one click.",
+    features: [
+      "HEX, RGB, HSL, and more",
+      "Pick from the color wheel or an uploaded image",
+      "Save colors to build a palette",
+    ],
+    cta: "Pick a color",
+    href: "/tools/color-picker",
+    icon: EyedropperSampleIcon,
+  },
+  {
+    id: 3,
+    title: "Gradient Generator",
+    description:
+      "Design smooth linear, radial, and conic gradients visually, then copy clean CSS that's ready to ship.",
+    features: [
+      "Add unlimited color stops",
+      "Live preview as you adjust angle and position",
+      "One-click CSS and Tailwind export",
+    ],
+    cta: "Create a gradient",
+    href: "/tools/gradient-generator",
+    icon: GradientIcon,
+  },
+];
+
+export default function ToolsShowcase() {
+  return (
+    <section className="font-inter mx-auto overflow-x-clip px-4 py-16 sm:px-6 md:py-24">
+      <div className="max-w-2xl">
+        <p className="text-xs font-medium uppercase tracking-widest text-neutral-500 sm:text-sm">
+          The Toolkit
+        </p>
+        <h2 className="mt-3 text-2xl font-semibold tracking-tight sm:text-3xl md:text-4xl">
+          Everything you need to polish your visuals
+        </h2>
+        <p className="mt-4 text-sm text-neutral-600 sm:text-base">
+          Three focused tools, zero clutter. Pick one and get a result in
+          seconds.
+        </p>
+      </div>
+
+      <div className="mt-10 grid w-full grid-cols-1 gap-4 md:mt-14 md:grid-cols-2 lg:grid-cols-3">
+        {tools.map(({ id, title, description, features, badge, cta, href, icon: Icon }) => (
+          <motion.article
+            key={id}
+            className="flex flex-col rounded-2xl border border-neutral-200 bg-white p-5 transition hover:-translate-y-1 hover:shadow-md sm:p-6 md:last:col-span-2 lg:last:col-span-1"
+            initial={{rotateY: -10, rotateX: 10}} whileHover={{rotateY: 0, rotateZ: 0}}
+          >
+            <div className="flex items-center justify-between">
+              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-neutral-100">
+                <Icon size={24} />
+              </span>
+              {badge && (
+                <span className="rounded-full bg-[#9F7E69] px-3 py-1 text-xs font-medium text-white">
+                  {badge}
+                </span>
+              )}
+            </div>
+
+            <h3 className="mt-5 text-lg font-medium sm:text-xl">{title}</h3>
+            <p className="mt-2 text-sm text-neutral-600">{description}</p>
+
+            <ul className="mt-5 space-y-2 text-sm text-neutral-700">
+              {features.map((feature) => (
+                <li key={feature} className="flex gap-2">
+                  <span aria-hidden="true">✓</span>
+                  {feature}
+                </li>
+              ))}
+            </ul>
+
+            {/* mt-auto pins the CTA to the bottom so cards line up */}
+            <a
+              href={href}
+              className="mt-auto pt-6 text-sm font-medium hover:underline"
+            >
+              {cta} →
+            </a>
+          </motion.article>
+        ))}
+      </div>
+
+      <div className="mt-10 text-center md:mt-12">
+        <a
+          href="/tools"
+          className="inline-block w-full rounded-full bg-[#9F7E69] px-6 py-3 text-sm font-medium text-white sm:w-auto"
+        >
+          Explore all tools
+        </a>
+        <p className="mt-3 text-xs text-neutral-500">
+          Free to use. No sign-up required.
+        </p>
+      </div>
+    </section>
+  );
+}

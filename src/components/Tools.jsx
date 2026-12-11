@@ -3,7 +3,18 @@ import {
   EyedropperSampleIcon,
   GradientIcon,
 } from "@phosphor-icons/react";
-import {motion} from "motion/react"
+import { motion } from "motion/react";
+
+// Shared textured button style (grain + gradient + glow + press effect)
+const textured =
+  "inline-flex items-center justify-center gap-2 text-white border border-white/15 " +
+  "[background-image:url('data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20width=%27120%27%20height=%27120%27%3E%3Cfilter%20id=%27n%27%3E%3CfeTurbulence%20type=%27fractalNoise%27%20baseFrequency=%27.85%27%20numOctaves=%273%27/%3E%3C/filter%3E%3Crect%20width=%27100%25%27%20height=%27100%25%27%20filter=%27url(%23n)%27%20opacity=%27.22%27/%3E%3C/svg%3E'),linear-gradient(180deg,#b0907c_0%,#9f7e69_50%,#7d5f4d_100%)] " +
+  "[background-blend-mode:overlay,normal] " +
+  "shadow-[inset_0_1px_0_rgba(255,255,255,0.3),0_0_16px_rgba(159,126,105,0.45)] " +
+  "transition-[transform,box-shadow,filter] duration-75 hover:brightness-110 " +
+  "active:translate-y-px active:shadow-[inset_0_2px_8px_rgba(0,0,0,0.4),0_0_8px_rgba(159,126,105,0.3)] " +
+  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9F7E69]";
+
 const tools = [
   {
     id: 1,
@@ -71,14 +82,15 @@ export default function ToolsShowcase() {
           <motion.article
             key={id}
             className="flex flex-col rounded-2xl border border-neutral-200 bg-white p-5 transition hover:-translate-y-1 hover:shadow-md sm:p-6 md:last:col-span-2 lg:last:col-span-1"
-            initial={{rotateY: -10, rotateX: 10}} whileHover={{rotateY: 0, rotateZ: 0}}
+            initial={{ rotateY: -10, rotateX: 10 }}
+            whileHover={{ rotateY: 0, rotateZ: 0 }}
           >
             <div className="flex items-center justify-between">
               <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-neutral-100">
                 <Icon size={24} />
               </span>
               {badge && (
-                <span className="rounded-full bg-[#9F7E69] px-3 py-1 text-xs font-medium text-white">
+                <span className={`${textured} rounded-full px-3 py-1 text-xs font-medium`}>
                   {badge}
                 </span>
               )}
@@ -97,12 +109,15 @@ export default function ToolsShowcase() {
             </ul>
 
             {/* mt-auto pins the CTA to the bottom so cards line up */}
-            <a
-              href={href}
-              className="mt-auto pt-6 text-sm font-medium hover:underline"
-            >
-              {cta} →
-            </a>
+            <div className="mt-auto pt-6 w-full max-w-[150px]">
+              <a
+                href={href}
+                className={`${textured} w-full rounded-lg px-5 py-2.5 text-sm font-medium`}
+              >
+                {cta}
+                <span aria-hidden="true">→</span>
+              </a>
+            </div>
           </motion.article>
         ))}
       </div>
@@ -110,7 +125,7 @@ export default function ToolsShowcase() {
       <div className="mt-10 text-center md:mt-12">
         <a
           href="/tools"
-          className="inline-block w-full rounded-full bg-[#9F7E69] px-6 py-3 text-sm font-medium text-white sm:w-auto"
+          className={`${textured} w-full rounded-full px-6 py-3 text-sm font-medium sm:w-auto`}
         >
           Explore all tools
         </a>

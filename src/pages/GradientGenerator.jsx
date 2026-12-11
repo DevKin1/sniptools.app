@@ -99,9 +99,9 @@ function Toggle({ label, checked, onChange }) {
   );
 }
 
-function Segmented({ label, options, value, onChange }) {
+function Segmented({ label, options, value, onChange, cols = "grid-cols-3" }) {
   return (
-    <div role="radiogroup" aria-label={label} className="grid gap-2" style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}>
+    <div role="radiogroup" aria-label={label} className={`grid gap-2 ${cols}`}>
       {options.map((o) => (
         <button key={o} type="button" role="radio" aria-checked={value === o} onClick={() => onChange(o)}
           className={`rounded-sm px-2 py-2 text-sm font-medium capitalize ${value === o ? textured : "border border-neutral-300 text-neutral-700 hover:bg-neutral-50"}`}>
@@ -144,13 +144,13 @@ export default function StyleGenerator() {
         Mix gradients, textures, and effects visually, then copy clean CSS or Tailwind that’s ready to ship.
       </p>
 
-      <div className="mx-auto mt-9 grid w-full max-w-5xl gap-8 lg:grid-cols-2">
+      <div className="mx-auto mt-6 grid w-full max-w-5xl gap-6 sm:mt-9 lg:grid-cols-2 lg:gap-10">
         {/* Live preview */}
-        <div className="lg:sticky lg:top-6 lg:self-start">
-          <div className="flex h-72 items-center justify-center rounded-lg border border-neutral-200 bg-neutral-50 p-6 sm:h-96">
+        <div className="sticky top-0 z-10 -mx-4 bg-white px-4 pb-3 pt-2 lg:top-6 lg:mx-0 lg:self-start lg:bg-transparent lg:p-0">
+          <div className="flex h-44 items-center justify-center rounded-lg border border-neutral-200 bg-neutral-50 p-4 sm:h-72 sm:p-6 lg:h-96">
             {preview === "button" && (
               <button type="button" style={previewStyle}
-                className={`px-8 py-3 font-medium text-white ${s.press ? "transition-[transform,box-shadow] duration-75 active:translate-y-px" : ""}`}
+                className={`px-6 py-2.5 text-sm font-medium text-white sm:px-8 sm:py-3 sm:text-base ${s.press ? "transition-[transform,box-shadow] duration-75 active:translate-y-px" : ""}`}
                 onMouseDown={(e) => s.press && (e.currentTarget.style.boxShadow = pressedShadow)}
                 onMouseUp={(e) => (e.currentTarget.style.boxShadow = style.boxShadow || "")}
                 onMouseLeave={(e) => (e.currentTarget.style.boxShadow = style.boxShadow || "")}>
@@ -158,9 +158,9 @@ export default function StyleGenerator() {
               </button>
             )}
             {preview === "card" && (
-              <div style={previewStyle} className="w-full max-w-xs p-6 text-white">
-                <p className="text-lg font-medium">Card title</p>
-                <p className="mt-2 text-sm opacity-80">See how your style looks on a larger surface.</p>
+              <div style={previewStyle} className="w-full max-w-xs p-4 text-white sm:p-6">
+                <p className="text-base font-medium sm:text-lg">Card title</p>
+                <p className="mt-1 text-xs opacity-80 sm:mt-2 sm:text-sm">See how your style looks on a larger surface.</p>
               </div>
             )}
             {preview === "surface" && <div style={previewStyle} className="h-full w-full" />}
@@ -173,7 +173,7 @@ export default function StyleGenerator() {
           <div role="tablist" className="flex gap-6 border-b border-neutral-200">
             {TABS.map((t) => (
               <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)}
-                className={`-mb-px border-b-2 pb-2 text-sm font-medium ${tab === t ? "border-[#9F7E69] text-[#9F7E69]" : "border-transparent text-neutral-500 hover:text-neutral-800"}`}>
+                className={`-mb-px flex-1 border-b-2 pb-2 sm:flex-none text-sm font-medium ${tab === t ? "border-[#9F7E69] text-[#9F7E69]" : "border-transparent text-neutral-500 hover:text-neutral-800"}`}>
                 {t}
               </button>
             ))}
@@ -184,7 +184,7 @@ export default function StyleGenerator() {
               <Segmented label="Gradient type" options={TYPES} value={s.type} onChange={(type) => set({ type })} />
               {s.type !== "radial" && <Slider label="Angle" value={s.angle} onChange={(angle) => set({ angle })} max={360} unit="°" />}
               {s.type !== "linear" && (
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <Slider label="Position X" value={s.x} onChange={(x) => set({ x })} max={100} unit="%" />
                   <Slider label="Position Y" value={s.y} onChange={(y) => set({ y })} max={100} unit="%" />
                 </div>
@@ -193,7 +193,7 @@ export default function StyleGenerator() {
                 <p className="text-sm font-medium">Color stops</p>
                 <ul className="mt-2 divide-y divide-neutral-200 border-y border-neutral-200">
                   {s.stops.map((t) => (
-                    <li key={t.id} className="flex items-center gap-3 py-3">
+                    <li key={t.id} className="flex items-center gap-2 py-3 sm:gap-3">
                       <input type="color" value={t.color} onChange={(e) => setStop(t.id, { color: e.target.value })} aria-label="Stop color"
                         className="h-9 w-9 shrink-0 cursor-pointer rounded-sm border border-neutral-300 bg-white p-0.5" />
                       <input type="range" min="0" max="100" value={t.pos} onChange={(e) => setStop(t.id, { pos: Number(e.target.value) })}
@@ -223,7 +223,7 @@ export default function StyleGenerator() {
                   <Slider label="Fineness" value={s.freq} onChange={(freq) => set({ freq: Math.max(10, freq) })} max={150} />
                   <div>
                     <p className="mb-2 text-sm font-medium">Blend mode</p>
-                    <Segmented label="Blend mode" options={BLENDS} value={s.blend} onChange={(blend) => set({ blend })} />
+                    <Segmented label="Blend mode" options={BLENDS} cols="grid-cols-2 sm:grid-cols-4" value={s.blend} onChange={(blend) => set({ blend })} />
                   </div>
                 </>
               )}
@@ -245,7 +245,7 @@ export default function StyleGenerator() {
           {[{ key: "css", label: "CSS", text: css }, { key: "tw", label: "Tailwind", text: tailwind }].map(({ key, label, text }) => (
             <div key={key}>
               <p className="text-sm font-medium">{label}</p>
-              <pre className="mt-2 max-h-48 overflow-auto rounded-sm bg-neutral-100 p-3 text-xs text-neutral-800"><code>{text}</code></pre>
+              <pre className="mt-2 max-h-48 overflow-auto whitespace-pre-wrap break-all rounded-sm bg-neutral-100 p-3 text-xs text-neutral-800"><code>{text}</code></pre>
               <button type="button" onClick={() => copy(key, text)} className={`${textured} mt-2 w-full rounded-sm px-6 py-2.5 text-sm font-medium sm:w-auto`}>
                 {copied === key ? <CheckIcon size={16} /> : <CopyIcon size={16} />}
                 {copied === key ? "Copied" : `Copy ${label}`}

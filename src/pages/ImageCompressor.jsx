@@ -4,37 +4,101 @@ import { ImagesIcon } from "@phosphor-icons/react";
 const ACCEPTED = ["image/png", "image/jpeg", "image/webp"];
 
 function formatSize(bytes) {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
+  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
+const toBlob = (canvas, quality) =>
+  new Promise((resolve) => canvas.toBlob(resolve, "image/webp", quality));
+
+/*
+  Gets an image under `targetBytes`:
+  1. At the current size, search for the highest quality that fits.
+  2. If even the lowest quality is too big, shrink the dimensions and retry.
+*/
+async function compressToTarget(file, targetBytes) {
+  // Already small enough, nothing to do
+  if (file.size <= targetBytes) return { blob: file, resized: false };
+
+  const bitmap = await createImageBitmap(file);
+  const canvas = document.createElement("canvas");
+  const ctx = canvas.getContext("2d");
+  let scale = 1;
+
+  try {
+    for (let attempt = 0; attempt < 12; attempt++) {
+      canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+      canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+
+      // Lowest quality at this size: if it still doesn't fit, shrink and retry
+      const smallest = await toBlob(canvas, 0.05);
+      if (!smallest) throw new Error("Could not compress this image.");
+
+      if (smallest.size <= targetBytes) {
+        // Binary search for the best quality that still fits
+        let best = smallest;
+        let low = 0.05;
+        let high = 1;
+        for (let i = 0; i < 7; i++) {
+          const mid = (low + high) / 2;
+          const blob = await toBlob(canvas, mid);
+          if (blob && blob.size <= targetBytes) {
+            best = blob;
+            low = mid;
+          } else {
+            high = mid;
+          }
+        }
+        return { blob: best, resized: scale < 1 };
+      }
+
+      // Shrink by how far off we are (at least 10%, at most 50% per step)
+      const ratio = Math.sqrt(targetBytes / smallest.size) * 0.95;
+      scale *= Math.min(0.9, Math.max(0.5, ratio));
+    }
+    throw new Error("Target is too small for this image.");
+  } finally {
+    bitmap.close();
+  }
+}
+
 export default function ImageCompressor() {
-  const [files, setFiles] = useState([]);
+  const [items, setItems] = useState([]); // { file, url?, size?, resized?, error? }
+  const [targetValue, setTargetValue] = useState("200");
+  const [unit, setUnit] = useState("KB");
+  const [loading, setLoading] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
-  const [error, setError] = useState("");
+
+  const targetBytes =
+    Number(targetValue) * (unit === "MB" ? 1024 * 1024 : 1024);
+  const validTarget = targetBytes >= 1024; // at least 1 KB
 
   const addFiles = (fileList) => {
-    const incoming = Array.from(fileList);
-    const valid = incoming.filter((file) => ACCEPTED.includes(file.type));
-
-    setError(
-      valid.length < incoming.length
-        ? "Some files were skipped. Only PNG, JPG, and WEBP are supported."
-        : ""
-    );
-    setFiles((prev) => [...prev, ...valid]);
+    const valid = Array.from(fileList).filter((f) => ACCEPTED.includes(f.type));
+    setItems((prev) => [...prev, ...valid.map((file) => ({ file }))]);
   };
 
-  const handleDrop = (e) => {
-    e.preventDefault();
-    setIsDragging(false);
-    addFiles(e.dataTransfer.files);
-  };
-
-  const handleChange = (e) => {
-    addFiles(e.target.files);
-    e.target.value = ""; // lets the same file be picked again
+  const handleCompress = async () => {
+    setLoading(true);
+    const next = [];
+    for (const { file } of items) {
+      try {
+        const { blob, resized } = await compressToTarget(file, targetBytes);
+        next.push({
+          file,
+          url: URL.createObjectURL(blob),
+          size: blob.size,
+          resized,
+          ext: blob === file ? file.name.split(".").pop() : "webp",
+        });
+      } catch (err) {
+        next.push({ file, error: err.message });
+      }
+    }
+    setItems(next);
+    setLoading(false);
   };
 
   return (
@@ -53,31 +117,31 @@ export default function ImageCompressor() {
           setIsDragging(true);
         }}
         onDragLeave={() => setIsDragging(false)}
-        onDrop={handleDrop}
-        className={`mx-auto mt-9 flex min-h-64 w-full max-w-[500px] flex-col items-center justify-center gap-4 rounded-lg border border-dashed p-6 text-center transition-colors sm:min-h-80 ${
-          isDragging
-            ? "border-[#9F7E69] bg-[#9F7E69]/10"
-            : "border-neutral-300 bg-white"
+        onDrop={(e) => {
+          e.preventDefault();
+          setIsDragging(false);
+          addFiles(e.dataTransfer.files);
+        }}
+        className={`mx-auto mt-9 flex min-h-64 w-full max-w-[500px] flex-col items-center justify-center gap-4 rounded-lg border border-dashed p-6 text-center transition-colors ${
+          isDragging ? "border-[#9F7E69] bg-[#9F7E69]/10" : "border-neutral-300"
         }`}
       >
-        <ImagesIcon size={40} className="text-neutral-400" aria-hidden="true" />
-        <p className="text-neutral-700">
-          {isDragging ? "Drop your images here" : "Drag and drop your images"}
-        </p>
-        <p className="text-sm text-neutral-400">or</p>
+        <p className="text-neutral-700">Drag and drop your images</p>
 
-        {/* sr-only keeps the input reachable by keyboard; "hidden" does not */}
         <input
           type="file"
           id="image-upload"
           accept={ACCEPTED.join(",")}
           multiple
-          onChange={handleChange}
+          onChange={(e) => {
+            addFiles(e.target.files);
+            e.target.value = "";
+          }}
           className="peer sr-only"
         />
         <label
           htmlFor="image-upload"
-          className="inline-flex cursor-pointer items-center gap-2 rounded-sm bg-[#9F7E69] px-6 py-2 text-sm font-medium text-white transition-opacity hover:opacity-90 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#9F7E69]"
+          className="inline-flex cursor-pointer items-center gap-2 rounded-sm bg-[#9F7E69] px-6 py-2 text-sm font-medium text-white hover:opacity-90 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#9F7E69]"
         >
           <ImagesIcon size={18} aria-hidden="true" />
           Upload
@@ -88,26 +152,84 @@ export default function ImageCompressor() {
         PNG, JPG, WEBP supported
       </p>
 
-      {error && (
-        <p role="alert" className="pt-2 text-center text-sm text-red-600">
-          {error}
-        </p>
-      )}
-
-      {files.length > 0 && (
-        <ul className="mx-auto mt-8 w-full max-w-[500px] divide-y divide-neutral-100 rounded-lg border border-neutral-200 bg-white text-sm">
-          {files.map((file, i) => (
-            <li
-              key={`${file.name}-${file.lastModified}-${i}`}
-              className="flex items-center justify-between gap-4 px-4 py-3"
+      {items.length > 0 && (
+        <div className="mx-auto mt-8 w-full max-w-[500px]">
+          <label htmlFor="target" className="text-sm font-medium">
+            Compress each image to under
+          </label>
+          <div className="mt-2 flex gap-2">
+            <input
+              id="target"
+              type="number"
+              min="1"
+              step="any"
+              inputMode="decimal"
+              value={targetValue}
+              onChange={(e) => setTargetValue(e.target.value)}
+              className="w-full rounded-sm border border-neutral-300 px-3 py-2 text-sm"
+            />
+            <select
+              aria-label="Size unit"
+              value={unit}
+              onChange={(e) => setUnit(e.target.value)}
+              className="rounded-sm border border-neutral-300 bg-white px-3 py-2 text-sm"
             >
-              <span className="truncate">{file.name}</span>
-              <span className="shrink-0 text-neutral-500">
-                {formatSize(file.size)}
-              </span>
-            </li>
-          ))}
-        </ul>
+              <option>KB</option>
+              <option>MB</option>
+            </select>
+          </div>
+          {!validTarget && (
+            <p className="mt-1 text-xs text-red-600">Enter at least 1 KB.</p>
+          )}
+
+          <ul className="mt-6 divide-y divide-neutral-200 border-y border-neutral-200 text-sm">
+            {items.map(({ file, url, size, resized, error, ext }, i) => (
+              <li key={i} className="flex items-center justify-between gap-4 py-3">
+                <span className="truncate">{file.name}</span>
+                <span className="flex shrink-0 items-center gap-3 text-neutral-500">
+                  {error ? (
+                    <span className="text-red-600">{error}</span>
+                  ) : (
+                    <>
+                      {formatSize(file.size)}
+                      {url && ` → ${formatSize(size)}`}
+                      {resized && (
+                        <span className="text-xs text-amber-700">resized</span>
+                      )}
+                    </>
+                  )}
+                  {url && (
+                    <a
+                      href={url}
+                      download={`${file.name.replace(/\.[^.]+$/, "")}.${ext}`}
+                      className="font-medium text-[#9F7E69] hover:underline"
+                    >
+                      Download
+                    </a>
+                  )}
+                </span>
+              </li>
+            ))}
+          </ul>
+
+          <button
+            type="button"
+            onClick={handleCompress}
+            disabled={loading || !validTarget}
+            className="mt-6 w-full rounded-sm bg-[#9F7E69] px-6 py-3 text-sm font-medium text-white hover:opacity-90 disabled:opacity-60"
+          >
+            {loading ? "Compressing…" : "Compress"}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setItems([])}
+            disabled={loading}
+            className="mt-3 w-full text-sm text-neutral-500 hover:underline"
+          >
+            Clear all
+          </button>
+        </div>
       )}
     </div>
   );

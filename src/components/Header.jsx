@@ -4,6 +4,16 @@ import { ListIcon, XIcon, CaretDownIcon } from "@phosphor-icons/react";
 import Logo from "/Images/sniptools-logo.png";
 import "@fontsource-variable/inter";
 
+// Shared textured button style (grain + gradient + glow + press effect)
+const textured =
+  "items-center justify-center gap-2 text-white border border-white/15 " +
+  "[background-image:url('data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20width=%27120%27%20height=%27120%27%3E%3Cfilter%20id=%27n%27%3E%3CfeTurbulence%20type=%27fractalNoise%27%20baseFrequency=%27.85%27%20numOctaves=%273%27/%3E%3C/filter%3E%3Crect%20width=%27100%25%27%20height=%27100%25%27%20filter=%27url(%23n)%27%20opacity=%27.22%27/%3E%3C/svg%3E'),linear-gradient(180deg,#b0907c_0%,#9f7e69_50%,#7d5f4d_100%)] " +
+  "[background-blend-mode:overlay,normal] " +
+  "shadow-[inset_0_1px_0_rgba(255,255,255,0.3),0_0_16px_rgba(159,126,105,0.45)] " +
+  "transition-[transform,box-shadow,filter] duration-75 hover:brightness-110 " +
+  "active:translate-y-px active:shadow-[inset_0_2px_8px_rgba(0,0,0,0.4),0_0_8px_rgba(159,126,105,0.3)] " +
+  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9F7E69]";
+
 const NavLinks = [
   { id: 1, label: "Home", link: "/" },
   { id: 2, label: "Tools", link: "#", dropdown: true },
@@ -97,18 +107,12 @@ export default function Header() {
       </nav>
 
       {/* Desktop CTA */}
-      <button
-  className="font-inter hidden rounded-sm px-6 py-2 text-white md:block
-    border border-white/15
-    [background-image:url('data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20width=%27120%27%20height=%27120%27%3E%3Cfilter%20id=%27n%27%3E%3CfeTurbulence%20type=%27fractalNoise%27%20baseFrequency=%27.85%27%20numOctaves=%273%27/%3E%3C/filter%3E%3Crect%20width=%27100%25%27%20height=%27100%25%27%20filter=%27url(%23n)%27%20opacity=%27.22%27/%3E%3C/svg%3E'),linear-gradient(180deg,#b0907c_0%,#9f7e69_50%,#7d5f4d_100%)]
-    [background-blend-mode:overlay,normal]
-    shadow-[inset_0_1px_0_rgba(255,255,255,0.3),0_0_16px_rgba(159,126,105,0.45)]
-    transition-[transform,box-shadow] duration-75
-    active:translate-y-px
-    active:shadow-[inset_0_2px_8px_rgba(0,0,0,0.4),0_0_8px_rgba(159,126,105,0.3)]"
->
-  Explore Tools
-</button>
+      <Link
+        to="/tools"
+        className={`${textured} font-inter hidden rounded-sm px-6 py-2 md:inline-flex`}
+      >
+        Explore Tools
+      </Link>
 
       {/* Mobile toggle */}
       <button
@@ -176,12 +180,14 @@ export default function Header() {
             )
           )}
 
-          <button
+          {/* Mobile CTA */}
+          <Link
+            to="/tools"
             onClick={() => setOpen(false)}
-            className="inset-shadow-h1 mt-2 w-full rounded-sm bg-[#9F7E69] px-6 py-3 text-white"
+            className={`${textured} mt-2 flex w-full rounded-sm px-6 py-3`}
           >
             Explore Tools
-          </button>
+          </Link>
         </nav>
       )}
     </header>

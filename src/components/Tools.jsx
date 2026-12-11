@@ -109,7 +109,7 @@ export default function ToolsShowcase() {
             </ul>
 
             {/* mt-auto pins the CTA to the bottom so cards line up */}
-            <div className="mt-auto pt-6 w-full max-w-[150px]">
+            <div className="mt-auto pt-6 w-full max-w-[160px]">
               <a
                 href={href}
                 className={`${textured} w-full rounded-lg px-5 py-2.5 text-sm font-medium`}

@@ -5,6 +5,7 @@ import Footer from './components/Footer'
 import Home from "./pages/Home"
 import About from "./pages/About"
 import Tools from './pages/ImageCompressor'
+import GradientGenerator from "./pages/GradientGenerator"
 
 
 function App() {
@@ -18,6 +19,7 @@ function App() {
           <Route path="/" element={<Home />} />
           <Route path="/about" element={<About />} />
           <Route path="/tools/image-compressor" element={<Tools />} />
+          <Route path="/tools/gradient-generator" element={<GradientGenerator />} />
         </Routes>
       </main>
 

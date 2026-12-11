@@ -1,16 +1,31 @@
-# React + Vite
+# SnipTools
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Developer and design tools compiled into one tab. Compress images, pick colors, and build CSS gradients in a clean workspace with no sign-up and no clutter.
 
-Currently, two official plugins are available:
+## Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+### Image Compressor
 
-## React Compiler
+- Compress JPG, PNG, and WebP files, one at a time or in batches
+- Adjust quality with a live preview
+- Convert between JPG, PNG, and WebP
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+### Color Picker
 
-## Expanding the Oxlint configuration
+- Get HEX, RGB, and HSL values in one click
+- Pick from a color wheel or from an uploaded image
+- Save colors to build a palette
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+### Gradient Generator
+
+- Create linear, radial, and conic gradients visually
+- Add multiple color stops and adjust angle and position with a live preview
+- Copy clean CSS or Tailwind output
+
+## Tech stack
+
+- [React](https://react.dev/)
+- [Tailwind CSS](https://tailwindcss.com/)
+- [Motion](https://motion.dev/) for animations
+- [Phosphor Icons](https://phosphoricons.com/)
+- [Fontsource Inter](https://fontsource.org/fonts/inter) for typography

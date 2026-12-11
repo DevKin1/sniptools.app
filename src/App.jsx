@@ -1,17 +1,23 @@
 import './App.css'
+import {Routes, Route} from "react-router-dom"
 import Header from './components/Header'
-import HeroSection from './components/HeroSection'
-import ColorPaletteIntro from './components/Tools'
-import WhySnapshot from "./components/WhySnapshot"
+import Home from "./pages/Home"
+import About from "./pages/About"
+import Tools from './pages/ImageCompressor'
+
 
 function App() {
 
   return (
     <>
      <Header />
-     <HeroSection />
-     <ColorPaletteIntro />
-     <WhySnapshot />
+
+    <Routes>
+      <Route path="/" element={<Home />} />
+      <Route path='/about' element={<About />} />
+      <Route path='/tools/image-compressor' element={<Tools />} />
+    </Routes>
+
     </>
   )
 }

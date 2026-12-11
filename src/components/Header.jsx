@@ -1,34 +1,99 @@
-import { useState } from "react";
-import { ListIcon, XIcon } from "@phosphor-icons/react";
+import { useState, useRef, useEffect } from "react";
+import { Link } from "react-router-dom";
+import { ListIcon, XIcon, CaretDownIcon } from "@phosphor-icons/react";
 import Logo from "/Images/sniptools-logo.png";
 import "@fontsource-variable/inter";
 
 const NavLinks = [
-  { id: 1, label: "Home", link: "#" },
-  { id: 2, label: "Tools", link: "#" },
-  { id: 3, label: "About", link: "#" },
+  { id: 1, label: "Home", link: "/" },
+  { id: 2, label: "Tools", link: "#", dropdown: true },
+  { id: 3, label: "About", link: "/about" },
+];
+
+const ToolLinks = [
+  { id: 1, label: "Image Compressor", link: "/tools/image-compressor" },
+  { id: 2, label: "Color Picker", link: "/tools/color-picker" },
+  { id: 3, label: "Gradient Generator", link: "/tools/gradient-generator" },
 ];
 
 export default function Header() {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(false);           // mobile menu
+  const [toolsOpen, setToolsOpen] = useState(false); // desktop tools dropdown
+  const [mobileToolsOpen, setMobileToolsOpen] = useState(false); // mobile tools
+  const dropdownRef = useRef(null);
+
+  // close desktop dropdown on outside click
+  useEffect(() => {
+    function onClickOutside(e) {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
+        setToolsOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", onClickOutside);
+    return () => document.removeEventListener("mousedown", onClickOutside);
+  }, []);
 
   return (
     <header className="relative flex items-center justify-between bg-white p-2 px-4 shadow-sm md:px-6">
+      {/* Logo */}
       <div>
-        <img
-          src={Logo}
-          alt="SnipTools Logo"
-          className="w-full max-w-[100px] sm:max-w-[130px]"
-        />
+        <Link to="/">
+          <img
+            src={Logo}
+            alt="SnipTools Logo"
+            className="w-full max-w-[100px] sm:max-w-[130px]"
+          />
+        </Link>
       </div>
 
       {/* Desktop nav */}
       <nav className="font-inter hidden gap-7 text-base md:flex">
-        {NavLinks.map((nav) => (
-          <a key={nav.id} href={nav.link}>
-            {nav.label}
-          </a>
-        ))}
+        {NavLinks.map((nav) =>
+          nav.dropdown ? (
+            <div
+              key={nav.id}
+              ref={dropdownRef}
+              className="relative"
+              onMouseEnter={() => setToolsOpen(true)}
+              onMouseLeave={() => setToolsOpen(false)}
+            >
+              <button
+                onClick={() => setToolsOpen((prev) => !prev)}
+                aria-haspopup="true"
+                aria-expanded={toolsOpen}
+                className="flex items-center gap-1 hover:text-[#9F7E69]"
+              >
+                {nav.label}
+                <CaretDownIcon
+                  size={14}
+                  className={`transition-transform duration-200 ${
+                    toolsOpen ? "rotate-180" : ""
+                  }`}
+                />
+              </button>
+
+              {toolsOpen && (
+                <ul className="absolute left-0 top-full z-50 min-w-[200px] rounded-md border border-neutral-100 bg-white py-2 shadow-lg">
+                  {ToolLinks.map((tool) => (
+                    <li key={tool.id}>
+                      <Link
+                        to={tool.link}
+                        onClick={() => setToolsOpen(false)}
+                        className="block px-4 py-2 text-sm hover:bg-neutral-50 hover:text-[#9F7E69]"
+                      >
+                        {tool.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          ) : (
+            <Link key={nav.id} to={nav.link} className="hover:text-[#9F7E69]">
+              {nav.label}
+            </Link>
+          )
+        )}
       </nav>
 
       {/* Desktop CTA */}
@@ -36,7 +101,7 @@ export default function Header() {
         Explore Tools
       </button>
 
-      {/* Mobile menu toggle */}
+      {/* Mobile toggle */}
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
@@ -54,16 +119,54 @@ export default function Header() {
           id="mobile-menu"
           className="font-inter absolute left-0 top-full z-50 flex w-full flex-col gap-1 border-t border-neutral-100 bg-white p-4 shadow-md md:hidden"
         >
-          {NavLinks.map((nav) => (
-            <a
-              key={nav.id}
-              href={nav.link}
-              onClick={() => setOpen(false)}
-              className="rounded-sm px-2 py-3 text-base hover:bg-neutral-50"
-            >
-              {nav.label}
-            </a>
-          ))}
+          {NavLinks.map((nav) =>
+            nav.dropdown ? (
+              <div key={nav.id}>
+                <button
+                  onClick={() => setMobileToolsOpen((prev) => !prev)}
+                  aria-expanded={mobileToolsOpen}
+                  className="flex w-full items-center justify-between rounded-sm px-2 py-3 text-base hover:bg-neutral-50"
+                >
+                  {nav.label}
+                  <CaretDownIcon
+                    size={16}
+                    className={`transition-transform duration-200 ${
+                      mobileToolsOpen ? "rotate-180" : ""
+                    }`}
+                  />
+                </button>
+
+                {mobileToolsOpen && (
+                  <ul className="flex flex-col pl-4">
+                    {ToolLinks.map((tool) => (
+                      <li key={tool.id}>
+                        <Link
+                          to={tool.link}
+                          onClick={() => {
+                            setOpen(false);
+                            setMobileToolsOpen(false);
+                          }}
+                          className="block rounded-sm px-2 py-2 text-sm text-neutral-600 hover:bg-neutral-50"
+                        >
+                          {tool.label}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            ) : (
+              <Link
+                key={nav.id}
+                to={nav.link}
+                onClick={() => setOpen(false)}
+                className="rounded-sm px-2 py-3 text-base hover:bg-neutral-50"
+              >
+                {nav.label}
+              </Link>
+            )
+          )}
+
           <button
             onClick={() => setOpen(false)}
             className="inset-shadow-h1 mt-2 w-full rounded-sm bg-[#9F7E69] px-6 py-3 text-white"

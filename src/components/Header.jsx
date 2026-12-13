@@ -23,7 +23,7 @@ const NavLinks = [
 const ToolLinks = [
   { id: 1, label: "Image Compressor", link: "/tools/image-compressor" },
   { id: 2, label: "Color Picker", link: "/tools/color-picker" },
-  { id: 3, label: "Gradient Generator", link: "/tools/gradient-generator" },
+  { id: 3, label: "Style Generator", link: "/tools/style-generator" },
 ];
 
 export default function Header() {

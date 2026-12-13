@@ -19,7 +19,7 @@ function App() {
           <Route path="/" element={<Home />} />
           <Route path="/about" element={<About />} />
           <Route path="/tools/image-compressor" element={<Tools />} />
-          <Route path="/tools/gradient-generator" element={<GradientGenerator />} />
+          <Route path="/tools/style-generator" element={<GradientGenerator />} />
         </Routes>
       </main>
 

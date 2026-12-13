@@ -1,7 +1,7 @@
 import {
   ImagesIcon,
   EyedropperSampleIcon,
-  GradientIcon,
+  PaletteIcon,
 } from "@phosphor-icons/react";
 import { motion } from "motion/react";
 
@@ -20,11 +20,11 @@ const tools = [
     id: 1,
     title: "Image Compressor",
     description:
-      "Shrink JPG, PNG, and WebP files by up to 80% without visible quality loss. Drop in one image or a whole batch.",
+      "Set the exact file size you need and get the sharpest image that fits under it. Drop in one image or a whole batch.",
     features: [
+      "Choose a target size in KB or MB",
       "Batch compress multiple images at once",
-      "Adjust quality with a live preview",
-      "Convert between JPG, PNG, and WebP",
+      "Download as lightweight WebP files",
     ],
     badge: "Most popular",
     cta: "Compress images",
@@ -47,17 +47,17 @@ const tools = [
   },
   {
     id: 3,
-    title: "Gradient Generator",
+    title: "Style Generator",
     description:
-      "Design smooth linear, radial, and conic gradients visually, then copy clean CSS that's ready to ship.",
+      "Mix gradients, grainy textures, and effects like glow and shadows visually, then copy clean code that's ready to ship.",
     features: [
-      "Add unlimited color stops",
-      "Live preview as you adjust angle and position",
+      "Linear, radial, and conic gradients",
+      "Grain textures, glow, shadows, and press effects",
       "One-click CSS and Tailwind export",
     ],
-    cta: "Create a gradient",
-    href: "/tools/gradient-generator",
-    icon: GradientIcon,
+    cta: "Create a style",
+    href: "/tools/style-generator",
+    icon: PaletteIcon,
   },
 ];
 
